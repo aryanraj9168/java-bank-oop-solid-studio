@@ -58,6 +58,8 @@ public final class SolidStudioView {
 
     private final StudioState state;
     private final VBox root;
+    private TabPane solidTabs;
+    private Button lspRunButton;
 
     public SolidStudioView(StudioState state) {
         this.state = state;
@@ -72,13 +74,13 @@ public final class SolidStudioView {
         VBox container = new VBox(14);
         container.getStyleClass().add("workspace-pane");
 
-        TabPane tabs = new TabPane(
+        solidTabs = new TabPane(
                 buildSrpTab(),
                 buildOcpTab(),
                 buildLspTab(),
                 buildIspTab(),
                 buildDipTab());
-        tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+        solidTabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
 
         container.getChildren().addAll(
                 UiComponents.sectionBanner(
@@ -86,8 +88,17 @@ public final class SolidStudioView {
                         "pill-emerald",
                         "SOLID Principles: Before vs. After",
                         "Pick any of the 5 principles below to see the problem in messy code (red) next to the clean SOLID fix (green), and run both live."),
-                tabs);
+                solidTabs);
         return container;
+    }
+
+    public void showLspComparison() {
+        if (solidTabs != null) {
+            solidTabs.getSelectionModel().select(2);
+        }
+        if (lspRunButton != null) {
+            lspRunButton.fire();
+        }
     }
 
     private Tab buildSrpTab() {
@@ -226,6 +237,7 @@ public final class SolidStudioView {
         drawLspGeometry(lspCanvas, 0.0, false);
 
         Button runBtn = new Button("Run Live Comparison");
+        this.lspRunButton = runBtn;
         runBtn.getStyleClass().add("btn-primary");
         runBtn.setOnAction(e -> {
             Rectangle brokenRect = new Square();
@@ -346,6 +358,7 @@ public final class SolidStudioView {
         gc.setStroke(Color.web("#059669"));
         gc.strokeRect(322, 28, 36, 72);
         gc.setFont(Font.font("Segoe UI", FontWeight.NORMAL, 12));
+        gc.setFill(Color.web("#065F46"));
         gc.fillText("Rect = 200", 366, 68);
 
         gc.setFill(Color.web("#DBEAFE"));

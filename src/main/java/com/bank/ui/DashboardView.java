@@ -59,6 +59,7 @@ public final class DashboardView {
     private final Label diWiringMeta = new Label();
 
     private final TableView<Account> accountTable = new TableView<>();
+    private TabPane actionTabs;
     private final ComboBox<String> fromAccountBox = new ComboBox<>();
     private final ComboBox<String> toAccountBox = new ComboBox<>();
     private final Button undoBtn = new Button("Undo");
@@ -116,10 +117,12 @@ public final class DashboardView {
 
         Button newAccBtn = new Button("+ Open Account");
         newAccBtn.getStyleClass().add("btn-primary");
+        newAccBtn.setMinWidth(Region.USE_PREF_SIZE);
         newAccBtn.setOnAction(e -> showOpenAccountDialog());
 
         Button statementBtn = new Button("View Statement");
         statementBtn.getStyleClass().add("btn-outline");
+        statementBtn.setMinWidth(Region.USE_PREF_SIZE);
         statementBtn.setOnAction(e -> {
             Account selected = accountTable.getSelectionModel().getSelectedItem();
             if (selected == null) {
@@ -213,19 +216,25 @@ public final class DashboardView {
     }
 
     private VBox buildTabbedActionsCard() {
-        TabPane tabs = new TabPane(
+        actionTabs = new TabPane(
                 buildMoveMoneyTab(),
                 buildInterestLoanTab(),
                 buildAccountToolsTab(),
                 buildLiveChartsTab());
-        tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+        actionTabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
 
         statusFeedback.setWrapText(true);
         statusFeedback.setStyle("-fx-font-size: 13px; -fx-text-fill: #64748B; -fx-font-weight: 600;");
 
-        VBox card = new VBox(10, tabs, statusFeedback);
+        VBox card = new VBox(10, actionTabs, statusFeedback);
         card.getStyleClass().add("card");
         return card;
+    }
+
+    public void selectActionTab(int index) {
+        if (actionTabs != null && index >= 0 && index < actionTabs.getTabs().size()) {
+            actionTabs.getSelectionModel().select(index);
+        }
     }
 
     private Tab buildMoveMoneyTab() {

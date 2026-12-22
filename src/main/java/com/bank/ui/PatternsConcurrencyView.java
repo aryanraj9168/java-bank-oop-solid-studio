@@ -29,6 +29,8 @@ public final class PatternsConcurrencyView {
 
     private final StudioState state;
     private final VBox root;
+    private Button fraudSimBtn;
+    private Button concurrencyStressBtn;
     private final Button undoBtn = new Button("Undo Last");
     private final Button redoBtn = new Button("Redo");
     private final Label cmdFeedback = new Label("Deposit, withdraw, or transfer on the Dashboard to fill the Undo stack.");
@@ -86,7 +88,7 @@ public final class PatternsConcurrencyView {
         cmdFeedback.setStyle("-fx-font-size: 12.5px; -fx-font-weight: 600;");
 
         ListView<String> historyList = new ListView<>(state.getUndoDescriptions());
-        historyList.setPrefHeight(140);
+        historyList.setPrefHeight(95);
 
         VBox card = new VBox(10, title, sub, controls, cmdFeedback, historyList);
         card.getStyleClass().add("card");
@@ -101,12 +103,13 @@ public final class PatternsConcurrencyView {
         sub.getStyleClass().add("card-subtitle");
 
         Button simulateBtn = new Button("Simulate $2,500 High-Value Withdrawal Event");
+        this.fraudSimBtn = simulateBtn;
         simulateBtn.getStyleClass().add("btn-danger");
         simulateBtn.setOnAction(e -> state.recordEvent(
                 new AccountEvent.WithdrawalEvent("SAL-001", Money.usd(2500.00), Instant.now())));
 
         ListView<String> alertsList = new ListView<>(state.getFraudAlerts());
-        alertsList.setPrefHeight(150);
+        alertsList.setPrefHeight(105);
 
         VBox card = new VBox(10, title, sub, simulateBtn, alertsList);
         card.getStyleClass().add("card");
@@ -171,6 +174,7 @@ public final class PatternsConcurrencyView {
         progressBar.setVisible(false);
 
         Button stressBtn = new Button("Run 1,000 Concurrent Transfers (4 Threads)");
+        this.concurrencyStressBtn = stressBtn;
         stressBtn.getStyleClass().add("btn-primary");
         stressBtn.setOnAction(e -> {
             stressBtn.setDisable(true);
@@ -208,5 +212,14 @@ public final class PatternsConcurrencyView {
     private void refreshCommandButtons() {
         undoBtn.setDisable(!state.getCommandHistory().canUndo());
         redoBtn.setDisable(!state.getCommandHistory().canRedo());
+    }
+
+    public void runDemoSimulations() {
+        if (fraudSimBtn != null) {
+            fraudSimBtn.fire();
+        }
+        if (concurrencyStressBtn != null) {
+            concurrencyStressBtn.fire();
+        }
     }
 }

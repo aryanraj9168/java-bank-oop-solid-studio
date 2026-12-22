@@ -1,12 +1,19 @@
 package com.bank.ui;
 
 import com.bank.app.BankApp;
+import com.bank.encapsulation.Money;
+import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import javafx.animation.FadeTransition;
+import javafx.animation.PauseTransition;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
@@ -19,6 +26,8 @@ import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tooltip;
+import javafx.scene.image.PixelReader;
+import javafx.scene.image.WritableImage;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -27,6 +36,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import javax.imageio.ImageIO;
 
 /**
  * Main JavaFX 21 desktop application for Bank - Java OOP &amp; SOLID Studio.
@@ -49,6 +59,9 @@ public class BankFxApp extends Application {
     private final Button themeToggleBtn = new Button("Dark Mode");
     private final Button logToggleBtn = new Button("Show Activity Log");
 
+    private DashboardView dashboardView;
+    private SolidStudioView solidStudioView;
+    private PatternsConcurrencyView patternsView;
     private VBox consoleDock;
     private boolean consoleVisible = false;
     private Stage primaryStage;
@@ -62,13 +75,17 @@ public class BankFxApp extends Application {
     public void start(Stage stage) {
         this.primaryStage = stage;
 
-        views.put("dashboard", new DashboardView(state).getNode());
+        dashboardView = new DashboardView(state);
+        solidStudioView = new SolidStudioView(state);
+        patternsView = new PatternsConcurrencyView(state);
+
+        views.put("dashboard", dashboardView.getNode());
         views.put("encapsulation", new EncapsulationLabView(state).getNode());
         views.put("abstraction", new AbstractionLabView(state).getNode());
         views.put("inheritance", new InheritancePolymorphismView(state).getNode());
         views.put("relationships", new RelationshipsAtmView(state).getNode());
-        views.put("solid", new SolidStudioView(state).getNode());
-        views.put("patterns", new PatternsConcurrencyView(state).getNode());
+        views.put("solid", solidStudioView.getNode());
+        views.put("patterns", patternsView.getNode());
 
         centerScroll.setFitToWidth(true);
         centerScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
@@ -103,6 +120,87 @@ public class BankFxApp extends Application {
         stage.setX(screen.getMinX() + (screen.getWidth() - width) / 2.0);
         stage.setY(screen.getMinY() + (screen.getHeight() - height) / 2.0);
         stage.show();
+
+        List<String> rawArgs = getParameters().getRaw();
+        if (rawArgs.size() >= 2 && "--capture-screenshots".equals(rawArgs.get(0))) {
+            runScreenshotCaptureSequence(Path.of(rawArgs.get(1)));
+        }
+    }
+
+    private void runScreenshotCaptureSequence(Path outputDir) {
+        try {
+            Files.createDirectories(outputDir);
+        } catch (IOException e) {
+            throw new RuntimeException("Unable to create screenshot directory: " + outputDir, e);
+        }
+
+        // Seed two realistic live transactions so Undo/Redo & Activity Log look rich
+        state.deposit("SAV-001", Money.usd(250.00), "Paycheck");
+        state.transfer("SAL-001", "CUR-001", Money.usd(400.00), "Monthly budget");
+
+        // 1. Capture Light Mode Dashboard (after staggered KPI entrance completes)
+        runAfter(800, () -> {
+            saveScenePng(outputDir.resolve("dashboard-light.png"));
+
+            // 2. Switch to Dark Mode + Live Charts + Activity Log expanded (scrolled to show Live Charts!)
+            toggleTheme();
+            dashboardView.selectActionTab(3);
+            toggleConsole();
+            runAfter(600, () -> {
+                centerScroll.setVvalue(1.0);
+                runAfter(250, () -> {
+                    saveScenePng(outputDir.resolve("dashboard-dark-charts.png"));
+
+                    // 3. Switch to Light Mode + SOLID Studio (L - LSP Canvas animated to completion)
+                    toggleTheme();
+                    toggleConsole();
+                    switchView("solid", "SOLID Principles (Before vs. After)",
+                            "Compare messy code vs. clean SOLID architecture across SRP, OCP, LSP, ISP, and DIP", false);
+                    solidStudioView.showLspComparison();
+                    runAfter(950, () -> {
+                        saveScenePng(outputDir.resolve("solid-lsp-canvas.png"));
+
+                        // 4. Switch to Dark Mode + Patterns & Concurrency Lab with Fraud Alert + 1,000 Transfers
+                        toggleTheme();
+                        switchView("patterns", "Design Patterns & Concurrency",
+                                "Command Undo/Redo, Observer Fraud Monitor, Multi-Currency & Deadlock-Free Locks", false);
+                        patternsView.runDemoSimulations();
+                        runAfter(1000, () -> {
+                            centerScroll.setVvalue(0.85);
+                            runAfter(200, () -> {
+                                saveScenePng(outputDir.resolve("patterns-concurrency.png"));
+                                System.out.println("Captured 4 screenshots cleanly into " + outputDir.toAbsolutePath());
+                                closeApplication();
+                            });
+                        });
+                    });
+                });
+            });
+        });
+    }
+
+    private void runAfter(double millis, Runnable action) {
+        PauseTransition pause = new PauseTransition(Duration.millis(millis));
+        pause.setOnFinished(e -> action.run());
+        pause.play();
+    }
+
+    private void saveScenePng(Path targetFile) {
+        WritableImage fxImage = mainScene.snapshot(null);
+        int w = (int) Math.round(fxImage.getWidth());
+        int h = (int) Math.round(fxImage.getHeight());
+        BufferedImage awtImage = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        PixelReader reader = fxImage.getPixelReader();
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                awtImage.setRGB(x, y, reader.getArgb(x, y));
+            }
+        }
+        try {
+            ImageIO.write(awtImage, "png", targetFile.toFile());
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to write screenshot " + targetFile, e);
+        }
     }
 
     private VBox buildSidebar() {
@@ -197,26 +295,35 @@ public class BankFxApp extends Application {
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
         storageToggleBtn.getStyleClass().add("btn-di-pill");
+        storageToggleBtn.setMinWidth(Region.USE_PREF_SIZE);
         storageToggleBtn.setTooltip(new Tooltip("Swap between In-Memory and UTF-8 CSV File storage (DIP)"));
         storageToggleBtn.setOnAction(e -> state.toggleStorageBackend());
 
         notifierToggleBtn.getStyleClass().add("btn-di-pill");
+        notifierToggleBtn.setMinWidth(Region.USE_PREF_SIZE);
         notifierToggleBtn.setTooltip(new Tooltip("Swap between Email and SMS alerts (DIP)"));
         notifierToggleBtn.setOnAction(e -> state.toggleNotificationChannel());
 
         themeToggleBtn.getStyleClass().add("btn-outline");
+        themeToggleBtn.setMinWidth(Region.USE_PREF_SIZE);
         themeToggleBtn.setTooltip(new Tooltip("Switch between Light and Dark theme"));
         themeToggleBtn.setOnAction(e -> toggleTheme());
 
         Button runAllBtn = new Button("Run Demo");
         runAllBtn.getStyleClass().add("btn-outline");
+        runAllBtn.setMinWidth(Region.USE_PREF_SIZE);
         runAllBtn.setTooltip(new Tooltip("Run all 7 OOP, SOLID & Pattern console demos"));
         runAllBtn.setOnAction(e -> runFullConsoleShowcaseInModal());
 
         Button closeBtn = new Button("Close");
         closeBtn.getStyleClass().add("btn-close-header");
+        closeBtn.setMinWidth(Region.USE_PREF_SIZE);
         closeBtn.setTooltip(new Tooltip("Close Bank Studio"));
         closeBtn.setOnAction(e -> closeApplication());
+
+        headerTitle.setMinWidth(Region.USE_PREF_SIZE);
+        titleStack.setMinWidth(180);
+        HBox.setHgrow(titleStack, Priority.SOMETIMES);
 
         HBox topBar = new HBox(
                 8, titleStack, spacer, storageToggleBtn, notifierToggleBtn, themeToggleBtn, runAllBtn, closeBtn);

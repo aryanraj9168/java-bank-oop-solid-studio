@@ -14,6 +14,16 @@ A complete **Java 21** banking application featuring a modern **JavaFX 21 Deskto
 
 ---
 
+## JavaFX 21 Desktop Studio Preview
+
+| Light Mode — Overview & Accounts | Dark Mode — Live Charts & Activity Log |
+| :---: | :---: |
+| ![Overview & Accounts (Light Mode)](docs/screenshots/dashboard-light.png) | ![Dark Mode Live Charts & Activity Log](docs/screenshots/dashboard-dark-charts.png) |
+| **SOLID Studio — Live LSP Before vs. After & Geometry Canvas** | **Patterns & Concurrency Lab — Undo, Fraud Monitor & 1,000 Transfers** |
+| ![SOLID LSP Canvas](docs/screenshots/solid-lsp-canvas.png) | ![Patterns & Concurrency Lab](docs/screenshots/patterns-concurrency.png) |
+
+---
+
 ## JavaFX 21 Desktop Studio Highlights
 
 Launch the desktop studio with `.\scripts\run-gui.ps1` (Windows) or `./scripts/run-gui.sh` (macOS/Linux):
@@ -192,11 +202,11 @@ chmod +x scripts/*.sh
 
 ---
 
-## Documentation & Screenshots
+## Documentation
 
 * Detailed architecture, persistence schemas, concurrency design, and pattern wiring: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 * Local development & extension guide: [CONTRIBUTING.md](CONTRIBUTING.md)
-* Screenshot capture checklist for GitHub showcase: [docs/screenshots/README.md](docs/screenshots/README.md)
+* Regenerating JavaFX screenshots automatically: [docs/screenshots/README.md](docs/screenshots/README.md)
 
 ---
 

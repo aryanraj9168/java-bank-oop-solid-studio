@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" width="100%" role="img" aria-label="Bank - Java 21 OOP, SOLID &amp; JavaFX Studio">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0A1916"/>
+      <stop offset="55%" stop-color="#102923"/>
+      <stop offset="100%" stop-color="#0E1D2B"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="50%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <style>
+      .title { font: 700 32px 'Segoe UI', Inter, Helvetica, Arial, sans-serif; fill: #F8FAFC; }
+      .sub   { font: 400 15px 'Segoe UI', Inter, Helvetica, Arial, sans-serif; fill: #A7F3D0; }
+      .pill-text { font: 600 12px 'Segoe UI', Inter, Helvetica, Arial, sans-serif; fill: #E2E8F0; }
+      .logo-text { font: 800 22px 'Segoe UI', Inter, Helvetica, Arial, sans-serif; fill: #FFFFFF; }
+      @keyframes floatSlow {
+        0%, 100% { transform: translateY(0px); }
+        50%      { transform: translateY(-5px); }
+      }
+      @keyframes glowPulse {
+        0%, 100% { opacity: 0.35; }
+        50%      { opacity: 0.78; }
+      }
+      @keyframes dashFlow {
+        0%   { stroke-dashoffset: 240; }
+        100% { stroke-dashoffset: 0; }
+      }
+      .float-1 { animation: floatSlow 4.2s ease-in-out infinite; }
+      .float-2 { animation: floatSlow 4.8s ease-in-out infinite 0.5s; }
+      .float-3 { animation: floatSlow 5.2s ease-in-out infinite 1.0s; }
+      .glow    { animation: glowPulse 3.6s ease-in-out infinite; }
+      .flow    { stroke-dasharray: 8 6; animation: dashFlow 9s linear infinite; }
+    </style>
+  </defs>
+
+  <!-- Main rounded card -->
+  <rect width="960" height="220" rx="18" fill="url(#bg)"/>
+  <rect x="1" y="1" width="958" height="218" rx="17" fill="none" stroke="#1E3A34" stroke-width="1.5"/>
+
+  <!-- Subtle glowing decorative circles -->
+  <circle cx="845" cy="52" r="76" fill="#10B981" opacity="0.10" class="glow"/>
+  <circle cx="910" cy="175" r="58" fill="#38BDF8" opacity="0.10" class="glow"/>
+
+  <!-- Top animated accent bar -->
+  <rect x="44" y="28" width="120" height="4" rx="2" fill="url(#accent)"/>
+
+  <!-- Brand emblem -->
+  <rect x="44" y="48" width="54" height="54" rx="14" fill="url(#logoGrad)"/>
+  <text x="71" y="83" text-anchor="middle" class="logo-text">BK</text>
+
+  <!-- Title & Subtitle -->
+  <text x="114" y="75" class="title">Bank — Java 21 OOP &amp; SOLID Studio</text>
+  <text x="114" y="100" class="sub">Interactive JavaFX Desktop App • Design Patterns • PIN Security • Concurrency • 29 Tests</text>
+
+  <!-- Animated connector line -->
+  <line x1="44" y1="128" x2="916" y2="128" stroke="#1F4A40" stroke-width="1.5" class="flow"/>
+
+  <!-- Floating concept pills -->
+  <g class="float-1">
+    <rect x="44" y="148" width="126" height="32" rx="16" fill="#0F2E27" stroke="#10B981" stroke-width="1.2"/>
+    <text x="107" y="168" text-anchor="middle" class="pill-text">Encapsulation</text>
+
+    <rect x="182" y="148" width="114" height="32" rx="16" fill="#18223C" stroke="#3B82F6" stroke-width="1.2"/>
+    <text x="239" y="168" text-anchor="middle" class="pill-text">Abstraction</text>
+  </g>
+
+  <g class="float-2">
+    <rect x="308" y="148" width="182" height="32" rx="16" fill="#231942" stroke="#8B5CF6" stroke-width="1.2"/>
+    <text x="399" y="168" text-anchor="middle" class="pill-text">Inheritance &amp; Polymorphism</text>
+
+    <rect x="502" y="148" width="144" height="32" rx="16" fill="#2E200F" stroke="#F59E0B" stroke-width="1.2"/>
+    <text x="574" y="168" text-anchor="middle" class="pill-text">SOLID (Before/After)</text>
+  </g>
+
+  <g class="float-3">
+    <rect x="658" y="148" width="124" height="32" rx="16" fill="#0F2E27" stroke="#34D399" stroke-width="1.2"/>
+    <text x="720" y="168" text-anchor="middle" class="pill-text">GoF Patterns</text>
+
+    <rect x="794" y="148" width="122" height="32" rx="16" fill="#102736" stroke="#38BDF8" stroke-width="1.2"/>
+    <text x="855" y="168" text-anchor="middle" class="pill-text">JavaFX 21 UI</text>
+  </g>
+</svg>

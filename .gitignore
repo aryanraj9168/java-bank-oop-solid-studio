@@ -1,0 +1,27 @@
+# Compiled output & Java binaries
+out/
+lib/javafx/
+target/
+build/
+*.class
+*.jar
+*.war
+*.ear
+
+# Runtime generated data files
+accounts.txt
+*.csv
+
+# IDE & editor files
+.classpath
+.project
+.settings/
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+
+# OS metadata
+.DS_Store
+Thumbs.db
